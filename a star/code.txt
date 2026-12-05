@@ -1,0 +1,73 @@
+import heapq
+
+
+def a_star_search(graph, heuristics, start, goal):
+    # Priority queue stores (f_score, g_score, current_node, path)
+    open_set = [(heuristics.get(start, 0), 0, start, [start])]
+    best_g = {start: 0}
+
+    while open_set:
+        f_score, g_score, current, path = heapq.heappop(open_set)
+
+        if current == goal:
+            return path, g_score
+
+        if g_score > best_g.get(current, float("inf")):
+            continue
+
+        for neighbor, weight in graph.get(current, []):
+            tentative_g = g_score + weight
+            if tentative_g < best_g.get(neighbor, float("inf")):
+                best_g[neighbor] = tentative_g
+                tentative_f = tentative_g + heuristics.get(neighbor, 0)
+                heapq.heappush(
+                    open_set,
+                    (tentative_f, tentative_g, neighbor, path + [neighbor]),
+                )
+
+    return None, float("inf")
+
+
+def main():
+    edges = [
+        ("A", "B", 1),
+        ("A", "C", 2),
+        ("B", "D", 4),
+        ("B", "E", 6),
+        ("D", "E", 7),
+        ("A", "H", 7),
+        ("C", "F", 3),
+        ("C", "G", 2),
+        ("F", "H", 1),
+        ("G", "H", 2),
+    ]
+
+    graph = {}
+    for u, v, w in edges:
+        graph.setdefault(u, []).append((v, w))
+        graph.setdefault(v, []).append((u, w))
+
+    # Heuristics for A, B, C, D, E, F, G, H: 5, 3, 4, 2, 6, 3, 1, 0
+    heuristics = {
+        "A": 5,
+        "B": 3,
+        "C": 4,
+        "D": 2,
+        "E": 6,
+        "F": 3,
+        "G": 1,
+        "H": 0,
+    }
+
+    start, goal = "A", "H"
+    path, distance = a_star_search(graph, heuristics, start, goal)
+
+    if path:
+        print(f"Shortest path from {start} to {goal}: {' -> '.join(path)}")
+        print(f"Total distance: {distance}")
+    else:
+        print(f"No path found from {start} to {goal}.")
+
+
+if __name__ == "__main__":
+    main()

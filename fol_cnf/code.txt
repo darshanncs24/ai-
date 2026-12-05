@@ -1,0 +1,29 @@
+def get_cnf_clauses():
+    employee_project_cnf = [
+        "~Employee(x) | ~Project(y) | ~AssignedTo(x, y) | Manager(f(x, y))",
+        "~Employee(x) | ~Project(y) | ~AssignedTo(x, y) | Supervises(f(x, y), x)",
+        "~Project(w) | AllocatesResources(w)",
+    ]
+
+    student_eligibility_cnf = [
+        "~Student(x) | ~Eligible(x) | CompletedMandatoryCourses(x)",
+        "~Student(x) | ~Eligible(x) | NoDisciplinaryRecord(x)",
+        "~Student(x) | ~CompletedMandatoryCourses(x) | ~NoDisciplinaryRecord(x) | Eligible(x)",
+    ]
+
+    return {
+        "Employee, Project & Resources": employee_project_cnf,
+        "Student Eligibility": student_eligibility_cnf,
+    }
+
+
+def main():
+    cnf_sets = get_cnf_clauses()
+    for title, clauses in cnf_sets.items():
+        print(f"\n=== CNF Clauses: {title} ===")
+        for i, clause in enumerate(clauses, 1):
+            print(f"  C{i}: {clause}")
+
+
+if __name__ == "__main__":
+    main()

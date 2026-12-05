@@ -1,0 +1,125 @@
+import math
+
+
+# Two intersecting slots on a small grid:
+# Slot 0 (Across, length 3): cells (0, 0), (0, 1), (0, 2)
+# Slot 1 (Down,   length 3): cells (0, 1), (1, 1), (2, 1)
+# Intersection: Slot 0 index 1 == Slot 1 index 0 -> cell (0, 1)
+
+def word_score(word):
+    # Simple score: sum of character positions (A=1..Z=26)
+    return sum(ord(ch.upper()) - 64 for ch in word)
+
+
+def evaluate_board(word_across, word_down):
+    if len(word_across) != 3 or len(word_down) != 3:
+        return -100
+
+    score = word_score(word_across) + word_score(word_down)
+
+    # Reward matching intersection letter, penalize mismatch
+    if word_across[1] == word_down[0]:
+        score += 15
+    else:
+        score -= 10
+
+    return score
+
+
+def alpha_beta_crossword(
+    depth,
+    is_max_turn,
+    alpha,
+    beta,
+    word_across,
+    word_down,
+    words_across,
+    words_down,
+    stats,
+):
+    stats["nodes_visited"] += 1
+
+    # Terminal state: both slots filled or max depth reached
+    if depth == 0 or (word_across is not None and word_down is not None):
+        return evaluate_board(word_across or "   ", word_down or "   "), (word_across, word_down)
+
+    if is_max_turn:
+        best_val = -math.inf
+        best_move = None
+
+        for w in words_across:
+            val, _ = alpha_beta_crossword(
+                depth - 1,
+                False,
+                alpha,
+                beta,
+                w,
+                word_down,
+                words_across,
+                words_down,
+                stats,
+            )
+            if val > best_val:
+                best_val = val
+                best_move = w
+
+            alpha = max(alpha, best_val)
+            if beta <= alpha:
+                stats["pruned"] += 1
+                break  # Beta cutoff
+
+        return best_val, best_move
+
+    else:
+        best_val = math.inf
+        best_move = None
+
+        for w in words_down:
+            val, _ = alpha_beta_crossword(
+                depth - 1,
+                True,
+                alpha,
+                beta,
+                word_across,
+                w,
+                words_across,
+                words_down,
+                stats,
+            )
+            if val < best_val:
+                best_val = val
+                best_move = w
+
+            beta = min(beta, best_val)
+            if beta <= alpha:
+                stats["pruned"] += 1
+                break  # Alpha cutoff
+
+        return best_val, best_move
+
+
+def main():
+    words_across = ["CAT", "DOG", "BAT", "CAR"]
+    words_down = ["APE", "ANT", "ART", "OWL"]
+
+    stats = {"nodes_visited": 0, "pruned": 0}
+
+    best_score, best_across = alpha_beta_crossword(
+        depth=2,
+        is_max_turn=True,
+        alpha=-math.inf,
+        beta=math.inf,
+        word_across=None,
+        word_down=None,
+        words_across=words_across,
+        words_down=words_down,
+        stats=stats,
+    )
+
+    print(f"Best MAX word (Across): {best_across}")
+    print(f"Minimax score under MIN play: {best_score}")
+    print(f"Nodes visited: {stats['nodes_visited']} | Branches pruned: {stats['pruned']}")
+
+
+if __name__ == "__main__":
+    main()
